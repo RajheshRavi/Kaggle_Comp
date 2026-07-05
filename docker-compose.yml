@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: personal_assistant_ollama
+    volumes:
+      - ollama-data:/root/.ollama
+      - ./ollama-entrypoint.sh:/ollama-entrypoint.sh
+      - ./config:/app/config:ro
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - CONFIG_PATH=/app/config/config.yaml
+    entrypoint: ["/bin/bash", "/ollama-entrypoint.sh"]
+    restart: unless-stopped
+
+  main-app:
+    build:
+      context: ./main-app
+      dockerfile: Dockerfile
+    container_name: personal_assistant_main
+    ports:
+      - "8000:8000"
+    dns:
+      - 8.8.8.8
+    develop:
+      watch:
+        - path: ./main-app/main.py
+          target: /app/main.py
+          action: sync+restart
+        - path: ./main-app/requirements.txt
+          action: rebuild
+    volumes:
+      - ./config:/app/config:ro
+      - ./main-app/templates:/app/templates:ro
+      - ./main-app/static:/app/static:ro
+    environment:
+      - CONFIG_PATH=/app/config/config.yaml
+      - RAG_SERVICE_URL=http://rag-service:8001
+      - AUTOMATION_SERVICE_URL=http://automation-service:8002
+    depends_on:
+      - rag-service
+      - automation-service
+      - ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  rag-service:
+    build:
+      context: ./rag-service
+      dockerfile: Dockerfile
+    container_name: personal_assistant_rag
+    ports:
+      - "8001:8001"
+    develop:
+      watch:
+        - path: ./rag-service/main.py
+          target: /app/main.py
+          action: sync+restart
+        - path: ./rag-service/requirements.txt
+          action: rebuild
+    volumes:
+      - ./config:/app/config:ro
+      - ./rag-documents:/app/documents
+      - rag-db-data:/app/chroma_db
+    environment:
+      - CONFIG_PATH=/app/config/config.yaml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  automation-service:
+    build:
+      context: ./automation-service
+      dockerfile: Dockerfile
+    container_name: personal_assistant_automation
+    ports:
+      - "8002:8002"
+    develop:
+      watch:
+        - path: ./automation-service/main.py
+          target: /app/main.py
+          action: sync+restart
+        - path: ./automation-service/requirements.txt
+          action: rebuild
+    volumes:
+      - ./config:/app/config:ro
+      - automation-data:/app/data
+    environment:
+      - CONFIG_PATH=/app/config/config.yaml
+    depends_on:
+      - ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  rag-db-data:
+  automation-data:
+  ollama-data:

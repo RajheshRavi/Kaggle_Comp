@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Assistant AI Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fa-solid fa-brain-circuit"></i></div>
+                <div class="logo-text">
+                    <h1>Titan</h1>
+                    <span>Your Personal AI Hub</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-tab="chat">
+                    <i class="fa-solid fa-message"></i> <span>AI Chat Assistant</span>
+                </button>
+                <button class="menu-item" data-tab="rag">
+                    <i class="fa-solid fa-database"></i> <span>Knowledge Base</span>
+                </button>
+                <button class="menu-item" data-tab="automation">
+                    <i class="fa-solid fa-bolt"></i> <span>Automation Hub</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span id="ollama-status">Ollama System Ready</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h2 id="tab-title">AI Chat Assistant</h2>
+                    <p id="tab-subtitle">Interact with your local LLM</p>
+                </div>
+                <div class="header-actions">
+                    <div class="llm-model-badge">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span id="active-model-name">Ollama LLM</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tabs Container -->
+            <div class="tab-container">
+
+                <!-- Chat Tab -->
+                <section id="tab-chat" class="tab-pane active">
+                    <div class="chat-wrapper">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message assistant">
+                                <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
+                                <div class="message-content">
+                                    <p>Hello! I am your modular personal assistant. How can I help you today?</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-controls">
+                            <div class="toggles-wrapper">
+                                <div class="rag-toggle-container">
+                                    <span class="toggle-label"><i class="fa-solid fa-database"></i> Knowledge Base
+                                        (RAG)</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="rag-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                                <div class="rag-toggle-container">
+                                    <span class="toggle-label"><i class="fa-solid fa-robot"></i> Automation Agent</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="automation-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                                <div class="rag-toggle-container">
+                                    <span class="toggle-label"><i class="fa-solid fa-earth-americas"></i> Web
+                                        Search</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="web-search-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <form id="chat-form" class="chat-input-form" action="javascript:void(0)">
+                                <input type="text" id="chat-input" placeholder="Type your message here..." required
+                                    autocomplete="off">
+                                <button type="submit" class="send-btn">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Knowledge Base (RAG) Tab -->
+                <section id="tab-rag" class="tab-pane">
+                    <div class="rag-container">
+                        <div class="info-card glass">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-folder-open"></i> Vector DB Control</h3>
+                                <button id="btn-ingest" class="action-btn glow">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Scan & Index Files
+                                </button>
+                            </div>
+                            <p class="description">Drop text files, markdown files, Word documents, or PDFs into the
+                                <code>rag-documents</code> directory in your project folder, then click the button above
+                                to index them into ChromaDB.
+                            </p>
+
+                            <div class="rag-stats">
+                                <div class="stat-box">
+                                    <span class="stat-val" id="rag-docs-count">0</span>
+                                    <span class="stat-label">Documents Indexed</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-val" id="rag-chunks-count">0</span>
+                                    <span class="stat-label">Vector Database Chunks</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="files-card glass">
+                            <h3><i class="fa-solid fa-list-check"></i> Indexed Files</h3>
+                            <div class="table-container">
+                                <table id="rag-files-table">
+                                    <thead>
+                                        <tr>
+                                            <th>File Name</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="2" class="empty-state">No files indexed yet. Drop files in the
+                                                <code>rag-documents</code> folder and click scan.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- RAG QUERY PANEL -->
+                        <div class="info-card glass">
+                            <div class="card-header">
+                                <h3>
+                                    <i class="fa-solid fa-comments"></i>
+                                    Chat with your Knowledge Base
+                                </h3>
+                            </div>
+
+                            <div id="rag-chat-messages" class="chat-messages">
+                                <div class="message assistant">
+                                    <div class="message-avatar">
+                                        <i class="fa-solid fa-database"></i>
+                                    </div>
+
+                                    <div class="message-content">
+                                        <p>
+                                            Hello! Ask me anything about your indexed documents.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form id="rag-chat-form" class="chat-input-form">
+                                <input
+                                    type="text"
+                                    id="rag-chat-input"
+                                    placeholder="Ask something from your documents..."
+                                    autocomplete="off"
+                                    required
+                                >
+
+                                <button type="submit" class="send-btn">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Automation Hub Tab -->
+                <section id="tab-automation" class="tab-pane">
+                    <div class="automation-grid">
+
+                        <!-- Task Board (ToDo) -->
+                        <div class="automation-column glass">
+                            <div class="column-header">
+                                <h3><i class="fa-solid fa-clipboard-list"></i> Task Manager</h3>
+                                <button id="btn-prioritize" class="action-btn glow">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Plan & Prioritize
+                                </button>
+                            </div>
+
+                            <!-- Add Todo Form -->
+                            <form id="todo-form" class="todo-form">
+                                <input type="text" id="todo-title" placeholder="Add task title..." required>
+                                <div class="todo-form-row">
+                                    <select id="todo-priority">
+                                        <option value="1">Low Priority</option>
+                                        <option value="2" selected>Medium Priority</option>
+                                        <option value="3">High Priority</option>
+                                    </select>
+                                    <input type="date" id="todo-date">
+                                </div>
+                                <button type="submit" class="add-todo-btn">Add Task</button>
+                            </form>
+
+                            <!-- Todo List -->
+                            <div class="todo-list" id="todo-list">
+                                <!-- Dynamic Items -->
+                            </div>
+                        </div>
+
+                        <!-- AI Recommendations & News -->
+                        <div class="automation-column space-between">
+
+                            <!-- AI Prioritization Output -->
+                            <div class="ai-planning-panel glass">
+                                <h3><i class="fa-solid fa-lightbulb"></i> AI Plan & Recommendations</h3>
+                                <div class="ai-plan-content" id="ai-plan-content">
+                                    <p class="empty-state">Click "AI Plan & Prioritize" to generate daily schedule
+                                        analysis and recommendations for completing tasks.</p>
+                                </div>
+                            </div>
+
+                            <!-- News Summarizer -->
+                            <div class="news-panel glass">
+                                <div class="column-header">
+                                    <h3><i class="fa-solid fa-newspaper"></i> AI Daily News Summary</h3>
+                                    <button id="btn-fetch-news" class="action-btn secondary">
+                                        <i class="fa-solid fa-sync"></i> Refresh News
+                                    </button>
+                                </div>
+                                <div class="news-list" id="news-list">
+                                    <p class="empty-state">No summaries compiled yet. Click Refresh to get the latest
+                                        RSS news summaries.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,17 @@
+ollama:
+  base_url: "http://ollama:11434"
+  model: "llama3"
+
+rag:
+  source_directory: "/app/documents"
+  db_directory: "/app/chroma_db"
+  chunk_size: 1000
+  chunk_overlap: 200
+
+automation:
+  db_path: "/app/data/todo.db"
+  news_feeds:
+    - "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"
+
+web_search:
+  max_pages: 3

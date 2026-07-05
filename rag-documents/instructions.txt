@@ -1,0 +1,4 @@
+Place your personal documents in this folder (e.g. .txt, .md, .pdf, or .docx).
+Then, navigate to the Knowledge Base tab in the personal assistant web dashboard and click "Scan & Index Files".
+Your files will be chunked, embedded, and saved locally inside the vector database!
+You can then query these files using the Chat interface by checking the RAG toggle.
